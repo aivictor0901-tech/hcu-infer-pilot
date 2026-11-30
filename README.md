@@ -5,6 +5,7 @@
 这个仓库适合下面几类工作：
 
 - 比较 SGLang、vLLM、TensorRT-LLM 在同一模型、同一 workload 下的部署效果
+- 用 Harbor 和 Claude Code 完成 Terminal-Bench 2.1 Agent 数据集评测、环境准备与原始 verifier 得分汇总
 - 分析 `torch.profiler` trace，定位 kernel、overlap、fusion 和 bubble 问题
 - 查询模型架构图、社区 PR 优化历史、本地提交历史
 - 排查 SGLang 线上服务异常
@@ -23,10 +24,11 @@
 
 ## Skills 总览
 
-下表汇总当前仓库的 **25 个独立 Skill / 知识入口**，以及安装脚本引用的 **6 个 Humanize 辅助 Skill**。名称链接指向对应使用说明；子模块辅助技能需先初始化 `skills/lightop-skills`。下方保留常用技能的详细说明和提示词示例。
+下表汇总当前仓库的 **26 个独立 Skill / 知识入口**，以及安装脚本引用的 **6 个 Humanize 辅助 Skill**。名称链接指向对应使用说明；子模块辅助技能需先初始化 `skills/lightop-skills`。下方保留常用技能的详细说明和提示词示例。
 
 | 类别 | Skill / 入口 | 大概功能 | 主要产物或适用场景 |
 | --- | --- | --- | --- |
+| Agent 数据集评测 | [terminal-bench21-evaluation](skills/agent-dataset-evaluation/terminal-bench21-evaluation/SKILL.md) | 用 Harbor/Claude Code 对固定版本 Terminal-Bench 2.1 运行干净任务环境，选择完整准备或复用环境。 | 原始 verifier 得分、环境异常、方法与逐题报告；资源和超时沿用原任务。 |
 | 模型服务 | [llm-serving-auto-benchmark](skills/llm-serving-auto-benchmark/SKILL.md) | 在相同模型、负载、卡数与 SLA 下比较 SGLang、vLLM、TensorRT-LLM 等框架的部署参数与性能。 | 候选启动命令、参数检查、benchmark 对比及失败记录。 |
 | 模型服务 | [sglang-prod-incident-triage](skills/sglang-prod-incident-triage/SKILL.md) | 按现场采集、请求回放、工具升级的顺序诊断服务异常。 | 健康检查、排队、超时、hang、crash、输出及 PD/EP/HiCache 问题的诊断证据。 |
 | 模型优化 | [sglang-sota-humanize-loop](skills/sglang-sota-humanize-loop/SKILL.md) | 组织公平 benchmark、领先框架 Prof 对比、SGLang patch 与 Humanize/RLCR 模型级迭代。 | 一个模型的性能差距、修复与复测闭环；需要实际运行环境。 |
@@ -59,7 +61,20 @@
 | 计划（子模块） | [humanize-refine-plan](skills/lightop-skills) | 复核并细化已有计划。 | 修订后的步骤、约束和验证安排。 |
 | 迭代复核（子模块） | [humanize-rlcr](skills/lightop-skills) | 组织 Humanize/RLCR 实施与复核循环。 | 有检查和停止规则的迭代记录。 |
 
-**安装覆盖说明：** 当前 `install_all_skills.sh` 注册了 23 个安装项，并不自动安装表中所有独立目录。`gemm-tuning`、`one-click-quant` 及六个 `kernel-*` 入口可按“方式二”单独安装。本仓已有独立版本的 `lightop-kernel-knowledge`、`lightop-kernel-agent-loop` 和 `dcu-profiler-report`，但一键安装器目前仍从 `lightop-skills` 子模块或其 Humanize 运行时取对应内容；使用时核对实际安装来源，不能将它们视为同一版本。两个历史知识目录的 frontmatter 均使用 `model-pr-history-knowledge`，引用时同时说明目录，以免混淆社区 PR 与本地 fork 历史。
+**安装覆盖说明：** 当前 `install_all_skills.sh` 注册了 24 个安装项，并不自动安装表中所有独立目录。`gemm-tuning`、`one-click-quant` 及六个 `kernel-*` 入口可按“方式二”单独安装。本仓已有独立版本的 `lightop-kernel-knowledge`、`lightop-kernel-agent-loop` 和 `dcu-profiler-report`，但一键安装器目前仍从 `lightop-skills` 子模块或其 Humanize 运行时取对应内容；使用时核对实际安装来源，不能将它们视为同一版本。两个历史知识目录的 frontmatter 均使用 `model-pr-history-knowledge`，引用时同时说明目录，以免混淆社区 PR 与本地 fork 历史。
+
+### Agent 数据集评测：`terminal-bench21-evaluation`
+
+入口在 `skills/agent-dataset-evaluation/terminal-bench21-evaluation/`；父目录仅作分类，安装后仍用 `$terminal-bench21-evaluation` 调用。
+
+覆盖完整环境准备/复用环境选择、固定数据集与 Agent/模型配置、Harbor 隔离启动、进度检查、原始 verifier 计分和报告打包。每题资源与超时继承固定数据集，不提供自定义资源配置；仓库不包含实际评测结果。
+
+```text
+$terminal-bench21-evaluation
+在独立评测节点上，对指定的固定版本 Terminal-Bench 2.1 做每题一次的评测。
+使用 Claude Code 和我提供的 Anthropic 兼容模型接口，并发 8。
+先让我选择完整环境准备或复用环境，确认检查覆盖后启动，最后汇总原始 verifier 得分和环境异常。
+```
 
 ### 1. `llm-serving-auto-benchmark`
 
@@ -370,6 +385,7 @@ git submodule update --init --recursive
 脚本会安装本仓库维护的主 skills：
 
 - `llm-serving-auto-benchmark`
+- `terminal-bench21-evaluation`（仓库内位于 `skills/agent-dataset-evaluation/` 分类下）
 - `llm-torch-profiler-analysis`
 - `model-architecture-diagram`
 - `model-compute-simulation`
@@ -403,6 +419,7 @@ git submodule update --init --recursive
 mkdir -p ~/.codex/skills
 
 cp -a /path/to/DCU-Infer-Pilot/skills/llm-serving-auto-benchmark ~/.codex/skills/
+cp -a /path/to/DCU-Infer-Pilot/skills/agent-dataset-evaluation/terminal-bench21-evaluation ~/.codex/skills/
 cp -a /path/to/DCU-Infer-Pilot/skills/llm-torch-profiler-analysis ~/.codex/skills/
 cp -a /path/to/DCU-Infer-Pilot/skills/model-architecture-diagram ~/.codex/skills/
 cp -a /path/to/DCU-Infer-Pilot/skills/hcu-aiter-moe-tuning ~/.codex/skills/
@@ -439,6 +456,7 @@ cd DCU-Infer-Pilot
 
 ```text
 $llm-serving-auto-benchmark ...
+$terminal-bench21-evaluation ...
 $llm-torch-profiler-analysis ...
 $sglang-prod-incident-triage ...
 $hcu-aiter-moe-tuning ...
