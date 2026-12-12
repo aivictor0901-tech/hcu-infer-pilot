@@ -1,0 +1,34 @@
+{
+  "mode": "full",
+  "dataset": {
+    "path": "/srv/datasets/terminal-bench-2-1/tasks",
+    "revision": "REPLACE_WITH_40_CHARACTER_GIT_COMMIT",
+    "expected_tasks": 89
+  },
+  "runtime": {
+    "python": "/srv/tb21-runtime/bin/python",
+    "harbor_version": "REPLACE_WITH_PINNED_HARBOR_VERSION"
+  },
+  "agent": {
+    "name": "claude-code",
+    "version": "REPLACE_WITH_PINNED_CLAUDE_CODE_VERSION",
+    "model": "REPLACE_WITH_MODEL_ID",
+    "reasoning_effort": "max",
+    "env": {
+      "ANTHROPIC_BASE_URL": "TB21_BASE_URL",
+      "ANTHROPIC_API_KEY": "TB21_API_KEY"
+    }
+  },
+  "attempts": 1,
+  "concurrency": 8,
+  "reward_metric": "reward",
+  "network_env": [],
+  "method": {
+    "model_revision": "REPLACE_WITH_MODEL_OR_SERVING_REVISION",
+    "sampling": "RECORD_ACTUAL_SERVICE_SETTINGS",
+    "output_budget": "RECORD_ACTUAL_AGENT_AND_SERVICE_SETTINGS",
+    "gateway_version": "RECORD_IF_USED",
+    "eval_host_role": "Harbor, Agent and verifier; separate from model hosts"
+  },
+  "probes": []
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Terminal-Bench 2.1 Evaluation"
+  short_description: "准备独立评测环境、启动 Harbor Agent 任务并汇总原始 verifier 得分"
+  default_prompt: "使用 $terminal-bench21-evaluation 在独立节点准备并运行固定版本 Terminal-Bench 2.1，汇总原始 verifier 得分。"

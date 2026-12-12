@@ -34,6 +34,7 @@ HUMANIZE_SKILLS_ROOT="${HUMANIZE_ROOT}/skills"
 KERNELPILOT_ROOT="${REPO_ROOT}/skills/lightop-skills"
 
 REGULAR_SKILLS=(
+  "terminal-bench21-evaluation|${REPO_ROOT}/skills/agent-dataset-evaluation/terminal-bench21-evaluation"
   "llm-serving-auto-benchmark|${REPO_ROOT}/skills/llm-serving-auto-benchmark"
   "llm-torch-profiler-analysis|${REPO_ROOT}/skills/llm-torch-profiler-analysis"
   "model-architecture-diagram|${REPO_ROOT}/skills/model-architecture-diagram"
@@ -81,6 +82,7 @@ Options:
   -h, --help                Show this help
 
 Installed skills:
+  terminal-bench21-evaluation
   llm-serving-auto-benchmark
   llm-torch-profiler-analysis
   model-architecture-diagram
@@ -131,6 +133,7 @@ resolve_repo_root() {
   KERNELPILOT_ROOT="${REPO_ROOT}/skills/lightop-skills"
 
   REGULAR_SKILLS=(
+    "terminal-bench21-evaluation|${REPO_ROOT}/skills/agent-dataset-evaluation/terminal-bench21-evaluation"
     "llm-serving-auto-benchmark|${REPO_ROOT}/skills/llm-serving-auto-benchmark"
     "llm-torch-profiler-analysis|${REPO_ROOT}/skills/llm-torch-profiler-analysis"
     "model-architecture-diagram|${REPO_ROOT}/skills/model-architecture-diagram"
