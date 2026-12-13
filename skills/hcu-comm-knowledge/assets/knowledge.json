@@ -1,0 +1,1235 @@
+[
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "构建",
+    "title": "LightOp · 双平台构建目标",
+    "kind": "源码",
+    "priority": "优先",
+    "note": "核对 PYTORCH_ROCM_ARCH、DTK 版本和最终 --offload-arch。按单一卡型构建后再核对实际加载的设备代码。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/setup.py#L51-L61",
+    "locator": ""
+  },
+  {
+    "arch": [
+      "gfx936"
+    ],
+    "area": "构建",
+    "title": "MegaMoE · gfx936 构建分支",
+    "kind": "源码",
+    "priority": "优先",
+    "note": "在此版本显式指定 MEGAMOE_DCU_ARCH=gfx936。该章节限定 W8A8 的 INT8 场景。W4A8 的形状和实际扩展另查。",
+    "url": "https://github.com/QAQhh/DeepGEMM-megamoe-w8a8/blob/14c4650e144de69a2a25fdb5d3ad952cb088a47a/README.md#L75-L104",
+    "locator": "",
+    "ops": [
+      "dispatch",
+      "combine"
+    ]
+  },
+  {
+    "arch": [
+      "gfx938"
+    ],
+    "area": "构建",
+    "title": "MegaMoE · gfx938 构建分支",
+    "kind": "源码",
+    "priority": "优先",
+    "note": "该版本的 MEGAMOE_DCU_ARCH 缺省为 gfx938。默认值不能证明产物匹配当前卡。核对编译参数、设备代码及实际命中。",
+    "url": "https://github.com/QAQhh/DeepGEMM-megamoe-w8a8/blob/14c4650e144de69a2a25fdb5d3ad952cb088a47a/setup.py#L39-L43",
+    "locator": "",
+    "ops": [
+      "dispatch",
+      "combine"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "CP / IPC",
+    "title": "LightOp · CP AllGather",
+    "kind": "源码",
+    "priority": "优先",
+    "note": "对照本卡暂存、对端 pull 与输出布局。核对分片顺序、指针对齐和尾块，按目标卡分别验证重排与类型转换。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/ipc_all_gather.cu",
+    "locator": "",
+    "routes": [
+      "single"
+    ],
+    "ops": [
+      "allgather"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "CP / IPC",
+    "title": "LightOp · IPC Barrier",
+    "kind": "源码",
+    "priority": "优先",
+    "note": "比对写完后发布与读取前等待的次序，双缓冲测试跨轮复用。不能按单卡时长认定慢卡。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/ipc_barrier.cu",
+    "locator": "",
+    "routes": [
+      "single"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "EP / INT8",
+    "title": "LightOp · MoE Combine",
+    "kind": "源码",
+    "priority": "优先",
+    "note": "对比每行 5120 个 INT8 值共用一个 FP32 scale 与每 256 个值一组。验证专家 rank 内聚合、舍入和接收端累加。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/moe_int8_combine.cu#L119-L206",
+    "locator": "",
+    "routes": [
+      "single"
+    ],
+    "ops": [
+      "combine"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "框架接入",
+    "title": "LightOp · Python 通信 API",
+    "kind": "源码",
+    "priority": "优先",
+    "note": "检查 IpcPeerBuffer、VocabEmbeddingExchange 和 MoeInt8Combine 的真实导入对象和调用参数。两种卡分别核对对应 wheel。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/python/lightop/communication/__init__.py#L6-L23",
+    "locator": ""
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "EP / INT8",
+    "title": "MegaMoE · W4A8 路由",
+    "kind": "源码",
+    "priority": "优先",
+    "note": "核对 W4A8 路由、权重和返回索引。把 MegaMoE 的实际 Dispatch 与 LightOp 的 Combine 分开计时。",
+    "url": "https://github.com/QAQhh/DeepGEMM-megamoe-w8a8/blob/14c4650e144de69a2a25fdb5d3ad952cb088a47a/megamoe/dcu_megamoe_opt/csrc/kernels/w4a8_route.cu#L397-L461",
+    "locator": "",
+    "ops": [
+      "dispatch",
+      "combine"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "EP / INT8",
+    "title": "DeepEP-das · 调用约定",
+    "kind": "接口参考",
+    "priority": "优先",
+    "note": "只用于目标卡的 HCU 适配核对。检查 normal 与 low_latency 的 handle、权重和 quant_type。实装版本及架构要另验。",
+    "url": "https://github.com/QAQhh/DeepEP-das/blob/ef18ac92f001c7343f192952eab1e5b354bee3a0/deep_ep/buffer.py#L953-L1009",
+    "locator": "",
+    "ops": [
+      "dispatch",
+      "combine"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "RCCL",
+    "title": "RCCL · P2P 可达性",
+    "kind": "版本参考",
+    "priority": "优先",
+    "note": "对照实际卡号和逻辑 rank。能映射指针还需确认每个方向的设备访问能力。",
+    "url": "https://github.com/HYGON-AI/rccl-dtk/blob/019fa9c047277e562eadc6509d4b564467a264bd/src/graph/paths.cc#L261",
+    "locator": "dtk-26.04.1 · 019fa9c0 · RCCL 2.22.3，仅在版本匹配时作为实现证据"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "RCCL",
+    "title": "RCCL · 通道与路径",
+    "kind": "版本参考",
+    "priority": "优先",
+    "note": "核实拓扑搜索与 channel 分配，逻辑通道数不能表示物理链路数。",
+    "url": "https://github.com/HYGON-AI/rccl-dtk/blob/019fa9c047277e562eadc6509d4b564467a264bd/src/graph/search.cc#L980",
+    "locator": "dtk-26.04.1 · 019fa9c0 · RCCL 2.22.3，仅在版本匹配时作为实现证据"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "RCCL",
+    "title": "RCCL · IPC 映射",
+    "kind": "版本参考",
+    "priority": "优先",
+    "note": "核对进程间缓冲导入和退出时的生命周期，明确是否命中 P2P。",
+    "url": "https://github.com/HYGON-AI/rccl-dtk/blob/019fa9c047277e562eadc6509d4b564467a264bd/src/transport/p2p.cc#L423",
+    "locator": "dtk-26.04.1 · 019fa9c0 · RCCL 2.22.3，仅在版本匹配时作为实现证据",
+    "routes": [
+      "single"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "RCCL",
+    "title": "RCCL · AllGather 入口",
+    "kind": "版本参考",
+    "priority": "优先",
+    "note": "先确认框架调用、分支和设备端实际符号，再选择对照实现。",
+    "url": "https://github.com/HYGON-AI/rccl-dtk/blob/019fa9c047277e562eadc6509d4b564467a264bd/src/collectives.cc#L88",
+    "locator": "dtk-26.04.1 · 019fa9c0 · RCCL 2.22.3，仅在版本匹配时作为实现证据",
+    "ops": [
+      "allgather"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "RCCL",
+    "title": "RCCL · Ring 输出布局",
+    "kind": "版本参考",
+    "priority": "优先",
+    "note": "按 rank 计算目标偏移。与 CP 按 token 交错的路径比较时，基线计入必要的重排。",
+    "url": "https://github.com/HYGON-AI/rccl-dtk/blob/019fa9c047277e562eadc6509d4b564467a264bd/src/device/all_gather.h#L69",
+    "locator": "dtk-26.04.1 · 019fa9c0 · RCCL 2.22.3，仅在版本匹配时作为实现证据",
+    "routes": [
+      "single"
+    ],
+    "ops": [
+      "allgather"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "拓扑",
+    "title": "HY-SMI CTL 使用手册",
+    "kind": "方法参考",
+    "priority": "辅助",
+    "note": "用 --showtopoaccess、--showtopohops、--showtopotype 收集卡对可达性、跳数及类型。带宽需要实测。",
+    "url": "https://developer.sourcefind.cn/document/74da671f-1b65-11f1-a4a0-0242ac150003?id=6423887c-1c32-11f1-a4a0-0242ac150003#doc-heading-20",
+    "locator": "§3.6.19–24、27、31–32"
+  },
+  {
+    "arch": [
+      "gfx936"
+    ],
+    "area": "拓扑",
+    "title": "HyQual BW1000 系列",
+    "kind": "方法参考",
+    "priority": "辅助",
+    "note": "仅 BW1000 对应的 gfx936 节点使用。按实际型号和工具版本对照 HSL、PCIe、显存带宽。",
+    "url": "https://developer.sourcefind.cn/document/5ce53abd-1b65-11f1-a4a0-0242ac150003?id=89d3e54b-1b66-11f1-a4a0-0242ac150003",
+    "locator": "使用指南 4/5/6/t"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "RCCL",
+    "title": "RCCL-TEST 指导手册",
+    "kind": "方法参考",
+    "priority": "辅助",
+    "note": "用 all_gather_perf 测相同每卡输入字节、dtype、进程数和 rank 绑定。另测含重排的端到端路径。",
+    "url": "https://developer.sourcefind.cn/document/42c18d04-420d-11f1-bde9-0242ac150003?id=8d105702-420d-11f1-bde9-0242ac150003&title=RCCL-TEST%E6%8C%87%E5%AF%BC%E6%89%8B%E5%86%8C#doc-heading-19",
+    "locator": "§4.3、5"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "框架接入",
+    "title": "DCU 编程实战 2026",
+    "kind": "方法参考",
+    "priority": "辅助",
+    "note": "只查目标平台的流依赖、MoE 计算与通信重叠、长上下文 P/D 路径。",
+    "url": "https://developer.sourcefind.cn/document/841e147e-6add-11f1-a859-0242ac150003?id=b5fa6993-6adf-11f1-a859-0242ac150003&title=DCU%E7%BC%96%E7%A8%8B%E5%AE%9E%E6%88%982026%E7%89%88&version=9bf69bf6-6adf-11f1-a859-0242ac150003#doc-heading-261",
+    "locator": "§6.6.3.9.2、§6.6.3.10.2、§6.6.3.10.5"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "CP / IPC",
+    "title": "HIP Runtime API开发手册",
+    "kind": "方法参考",
+    "priority": "辅助",
+    "note": "只查 HIP IPC 句柄与 Peer Access。按设备和进程确认映射、同步和销毁。",
+    "url": "https://developer.sourcefind.cn/document/f5b7a4d8-e4ad-11f1-97a8-0242ac150003?id=b1c12484-e4ae-11f1-97a8-0242ac150003&version=03d90772-e4ae-11f1-97a8-0242ac150003",
+    "locator": "DTK 26.10 参考 · 已读章节。查阅前核对本机版本。 §1.25–1.29，§14，PDF 含封面第 33–36，158–161 页。",
+    "sha256": "8c1adc27cd0a3c187349fcb2dfcae465faf914febf89bed4862ac24c3e394005"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "RCCL",
+    "title": "RCCL库使用手册",
+    "kind": "方法参考",
+    "priority": "辅助",
+    "note": "查集合通信语义、算法与调试。实际参数以本机库版本为准。",
+    "url": "https://developer.sourcefind.cn/document/f5b7a4d8-e4ad-11f1-97a8-0242ac150003?id=f7ee8ee1-e4ae-11f1-97a8-0242ac150003&version=03d90772-e4ae-11f1-97a8-0242ac150003",
+    "locator": "DTK 26.10 参考 · 已读章节。查阅前核对本机版本。 §3.4、4.2、4.7、5、6，PDF 含封面第 20–21，31，42–52，57–67 页。",
+    "sha256": "59caeb7637b07b46267b0fdb6d72608949b08dc5dc2ea540ab15d084338f1a10"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "性能分析",
+    "title": "hipprof使用手册",
+    "kind": "方法参考",
+    "priority": "辅助",
+    "note": "用 hipprof 关联各 rank 的 CPU 发起、流和 GPU kernel，校准时间轴后比较。",
+    "url": "https://developer.sourcefind.cn/document/f5b7a4d8-e4ad-11f1-97a8-0242ac150003?id=fc923fd2-e4af-11f1-97a8-0242ac150003&version=03d90772-e4ae-11f1-97a8-0242ac150003",
+    "locator": "DTK 26.10 参考 · 已读章节。查阅前核对本机版本。 §3.2、3.5、3.8，PDF 含封面第 29，35，46–48 页。",
+    "sha256": "5ecf1c2d1fa8ca31c3ba62cce005d18291ae6a6924363dffd3ed2b6dbe71b767"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "性能分析",
+    "title": "HIP最佳实践手册",
+    "kind": "方法参考",
+    "priority": "辅助",
+    "note": "核对 LDS bank 冲突、合并访存和 wave 归约思路。两种架构分别计时。",
+    "url": "https://developer.sourcefind.cn/document/f5b7a4d8-e4ad-11f1-97a8-0242ac150003?id=bf76a430-e4ae-11f1-97a8-0242ac150003&version=03d90772-e4ae-11f1-97a8-0242ac150003",
+    "locator": "DTK 26.10 参考 · 已查目录。查阅前核对本机版本。"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "性能分析",
+    "title": "dccobjdump使用手册",
+    "kind": "方法参考",
+    "priority": "辅助",
+    "note": "用 dccobjdump 对应实际编译产物的 ISA，避免以静态指令数代替运行时长。",
+    "url": "https://developer.sourcefind.cn/document/f5b7a4d8-e4ad-11f1-97a8-0242ac150003?id=3bff1663-e4af-11f1-97a8-0242ac150003&version=03d90772-e4ae-11f1-97a8-0242ac150003",
+    "locator": "DTK 26.10 参考 · 已查目录。查阅前核对本机版本。"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "CP / IPC",
+    "title": "开发环境使用手册",
+    "kind": "方法参考",
+    "priority": "辅助",
+    "note": "查 peer2peer、hipEvent 及 streams 样例，用于两种架构上的传输基线。",
+    "url": "https://developer.sourcefind.cn/document/f5b7a4d8-e4ad-11f1-97a8-0242ac150003?id=44e1de14-e4b0-11f1-97a8-0242ac150003&version=03d90772-e4ae-11f1-97a8-0242ac150003",
+    "locator": "DTK 26.10 参考 · 已读选页。查阅前核对本机版本。"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "title": "CP 跨机同位卡通信器",
+    "kind": "源码与优化候选",
+    "priority": "优先",
+    "note": "按 local rank 建跨机组、机内复用两槽。尝试用显式映射支持非连续 rank，再按卡对带宽优化配对。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/python/lightop/communication/multinode_all_gather.py#L57-L114",
+    "locator": "先测全组 RCCL，同输入比较分层方案。用逻辑 rank 编码核对输出顺序。",
+    "routes": [
+      "ib",
+      "rdma",
+      "hylink",
+      "mixed",
+      "unknown"
+    ],
+    "ops": [
+      "allgather"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "title": "CP 交换与拉取的条带流水",
+    "kind": "源码与优化候选",
+    "priority": "优先",
+    "note": "现有通信、屏障和机内拉取同流执行。尝试将跨机交换下一条带和本机消费当前条带重叠。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/multinode_all_gather.cu#L118-L135",
+    "locator": "记录首块到达、最后消费、slot 再用及最慢 rank，检查是否真有重叠。",
+    "routes": [
+      "ib",
+      "rdma",
+      "hylink",
+      "mixed",
+      "unknown"
+    ],
+    "ops": [
+      "allgather"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "title": "CP 交错布局与尾部",
+    "kind": "源码与优化候选",
+    "priority": "优先",
+    "note": "在现有 uint4 拉取上扩展带 stride 的映射和尾部掩码，保持主循环向量化。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/multinode_all_gather.cu#L25-L58",
+    "locator": "测非整除行和不同起始偏移。比较原始布局与最终布局两套计时。",
+    "routes": [
+      "ib",
+      "rdma",
+      "hylink",
+      "mixed",
+      "unknown"
+    ],
+    "ops": [
+      "allgather"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "title": "MegaMoE Fabric 编译能力",
+    "kind": "源码与优化候选",
+    "priority": "优先",
+    "note": "借鉴 MegaMoE 的映射检查方法，实际后端单独取证。检查 DG_HIP_USE_HSA_FABRIC 编译分支和实际加载的二进制。为可用环境构建跨机映射候选。",
+    "url": "https://github.com/QAQhh/DeepGEMM-megamoe-w8a8/blob/14c4650e144de69a2a25fdb5d3ad952cb088a47a/setup.py#L38-L88",
+    "locator": "区分可构建和真实传输。先用一对跨机卡验证。",
+    "routes": [
+      "hylink",
+      "mixed",
+      "unknown"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "title": "Fabric 与 IPC 回退",
+    "kind": "源码与优化候选",
+    "priority": "优先",
+    "note": "借鉴 MegaMoE 的映射检查方法，实际后端单独取证。运行参数 rpc 不足以证明 Fabric 生效。核对实际 attach 函数还是本机 IPC 分支。",
+    "url": "https://github.com/QAQhh/DeepGEMM-megamoe-w8a8/blob/14c4650e144de69a2a25fdb5d3ad952cb088a47a/megamoe/dcu_megamoe_opt/csrc/python_api_hip.cpp#L228-L253",
+    "locator": "分别验证数据和进度区双向读写、可见性、回收。",
+    "routes": [
+      "hylink",
+      "mixed",
+      "unknown"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "title": "跨机数据、信号缓冲",
+    "kind": "源码与优化候选",
+    "priority": "优先",
+    "note": "借鉴 MegaMoE 的映射检查方法，实际后端单独取证。分离数据和信号区，试远端推送或本地轮询，减少远端原子轮询争用。",
+    "url": "https://github.com/QAQhh/DeepGEMM-megamoe-w8a8/blob/14c4650e144de69a2a25fdb5d3ad952cb088a47a/megamoe/__init__.py#L613-L650",
+    "locator": "对比完成时延、信号访问量、并发吞吐和慢读者场景。",
+    "routes": [
+      "hylink",
+      "mixed"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "title": "W4A8 从本机扩到双机",
+    "kind": "源码与优化候选",
+    "priority": "优先",
+    "note": "现有 W4A8 HIPC 针对 EP8。先比较每机本地组加跨机索引重映射，再试扩大全组的实现。",
+    "url": "https://github.com/QAQhh/DeepGEMM-megamoe-w8a8/blob/14c4650e144de69a2a25fdb5d3ad952cb088a47a/megamoe/__init__.py#L555-L563",
+    "locator": "还原全局专家编号和逆路由，验证每条路由恰好一次。",
+    "routes": [
+      "hylink",
+      "ib",
+      "rdma",
+      "mixed"
+    ],
+    "ops": [
+      "dispatch",
+      "combine"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "title": "DeepEP 逻辑分组",
+    "kind": "源码与优化候选",
+    "priority": "优先",
+    "note": "对照实际主机映射、逻辑分组和收发卡。验证每组网卡压力是否均衡。",
+    "url": "https://github.com/QAQhh/DeepEP-das/blob/ef18ac92f001c7343f192952eab1e5b354bee3a0/csrc/deep_ep.cu#L43-L52",
+    "locator": "先调通信配对和分流，固定专家位置。",
+    "routes": [
+      "ib",
+      "rdma",
+      "hylink",
+      "mixed",
+      "unknown"
+    ],
+    "ops": [
+      "dispatch",
+      "combine"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "title": "Dispatch 跨机投递",
+    "kind": "源码与优化候选",
+    "priority": "优先",
+    "note": "分开观察队列水位、首块投递和通知等待。比较按目标主机去重后本地扇出。",
+    "url": "https://github.com/QAQhh/DeepEP-das/blob/ef18ac92f001c7343f192952eab1e5b354bee3a0/csrc/kernels/internode.cu#L765-L801",
+    "locator": "控制输入路由不变，记录每个目标机的唯一 token 数和在线字节。",
+    "routes": [
+      "ib",
+      "rdma",
+      "mixed"
+    ],
+    "ops": [
+      "dispatch"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "title": "跨机 Combine 量化",
+    "kind": "源码与优化候选",
+    "priority": "优先",
+    "note": "当前特化为 BF16。将卡内、机内两级聚合和跨机 INT8 作为新候选，保留清晰的每级舍入约定。",
+    "url": "https://github.com/QAQhh/DeepEP-das/blob/ef18ac92f001c7343f192952eab1e5b354bee3a0/csrc/kernels/internode.cu#L1823-L1849",
+    "locator": "与原始 BF16、同算法独立参考各比一次。逐 token 核对 scale、返回 rank 和最终误差。",
+    "routes": [
+      "ib",
+      "rdma",
+      "mixed"
+    ],
+    "ops": [
+      "combine"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "title": "DeepEP 本地和 RDMA chunk 联调",
+    "kind": "源码与优化候选",
+    "priority": "优先",
+    "note": "参照分开的 Dispatch、Combine 扫参入口。固定网络粒度扫本地粒度，再反向扫描并复测交互。",
+    "url": "https://github.com/QAQhh/DeepEP-das/blob/ef18ac92f001c7343f192952eab1e5b354bee3a0/tests/test_internode.py#L200-L260",
+    "locator": "快照记录通道、容量、热点负载、空 rank 和尾块，比较 p95。",
+    "routes": [
+      "ib",
+      "rdma",
+      "mixed"
+    ],
+    "ops": [
+      "dispatch",
+      "combine"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "title": "在途深度与缓冲容量",
+    "kind": "源码与优化候选",
+    "priority": "优先",
+    "note": "改变本地和 RDMA chunk 或并发通道时重新计算队列剩余空间。小包合并与首包投递分开计时。",
+    "url": "https://github.com/QAQhh/DeepEP-das/blob/ef18ac92f001c7343f192952eab1e5b354bee3a0/csrc/config.hpp#L14-L53",
+    "locator": "检查回绕、高水位与反压，比较消费者变慢时的尾时延。",
+    "routes": [
+      "ib",
+      "rdma",
+      "mixed"
+    ],
+    "ops": [
+      "dispatch",
+      "combine"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "title": "IB 端口类型与流量",
+    "kind": "方法参考",
+    "priority": "优先",
+    "note": "核对实际 RDMA 端点的 link_layer 和同窗口 port_xmit_data、port_rcv_data 增量。Ethernet 接口需另查 RoCE。",
+    "url": "https://www.kernel.org/doc/Documentation/ABI/stable/sysfs-class-infiniband",
+    "locator": "按目标驱动核实单位和计数回绕，对照空载与等比例增大的载荷。",
+    "routes": [
+      "ib",
+      "rdma",
+      "mixed",
+      "unknown"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "title": "集合通信后端与物理链路",
+    "kind": "方法参考",
+    "priority": "优先",
+    "note": "上游语义仅作参考。按现场 DTK、插件和拓扑核对实现，分别确认建组与载荷所经链路。",
+    "url": "https://rocm.docs.amd.com/projects/rccl/en/latest/what-is-rccl.html",
+    "locator": "对不同通信组分别查路径。不得从上游平台说明外推 HCU 跨机直访能力。",
+    "routes": [
+      "ib",
+      "rdma",
+      "hylink",
+      "mixed",
+      "unknown"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "title": "双机分片归约和再分发",
+    "kind": "算法候选",
+    "priority": "优先",
+    "note": "试机内 ReduceScatter、同位卡跨机归约，再按需要机内 AllGather。比较通信融合与下游直接消费分片。",
+    "url": "https://github.com/HYGON-AI/rccl-dtk/blob/019fa9c047277e562eadc6509d4b564467a264bd/src/graph/search.cc#L980",
+    "locator": "参考路径选择，候选算法需要另行实现。测每机跨边界字节、尾块与累加误差。",
+    "routes": [
+      "ib",
+      "rdma",
+      "hylink",
+      "mixed",
+      "unknown"
+    ],
+    "ops": [
+      "reducescatter",
+      "allreduce"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "单机",
+    "title": "单机直接生产到槽位",
+    "kind": "算法候选",
+    "priority": "优先",
+    "note": "让生产者写目标 IPC 槽位，消除本地 staging 拷贝。用独立完成事件和双槽保护慢读者。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/ipc_all_gather.cu",
+    "locator": "比较生产者退化、barrier、pull 和整个调用路径。",
+    "routes": [
+      "single"
+    ],
+    "ops": [
+      "allgather"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "单机",
+    "title": "单机小包归约和分片归约",
+    "kind": "算法候选",
+    "priority": "优先",
+    "note": "小消息试一次发布后直接拉取归约，大消息按 owner 分片。把缩放、残差或类型转换合到最终写回。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/ipc_barrier.cu",
+    "locator": "不同卡数测时延交叉点和最慢 rank，验证浮点误差。",
+    "routes": [
+      "single"
+    ],
+    "ops": [
+      "reducescatter",
+      "allreduce"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "单机",
+    "title": "词表所有者定向写入",
+    "kind": "源码与优化候选",
+    "priority": "优先",
+    "note": "按词表分片唯一写者选择目标槽位，试按目的地分桶和有效行压紧。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/vocab_embedding_exchange.cu",
+    "locator": "覆盖重复 token、无效 ID、空分片与真实命中分布。",
+    "routes": [
+      "single"
+    ],
+    "ops": [
+      "embedding"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "kind": "算法候选",
+    "priority": "优先",
+    "title": "HyLink 跨机直访与分层分发",
+    "routes": [
+      "hylink",
+      "mixed"
+    ],
+    "ops": [
+      "allgather",
+      "embedding",
+      "allreduce",
+      "reducescatter"
+    ],
+    "note": "先验证跨机卡对数据及信号区的一写一读、复用与完成顺序。比较全互访、同位卡仅跨机一次再机内扩散、分区代理。",
+    "locator": "对照每机发送量、最慢卡对、路由争用。参考的是同位卡分组，直接访存另试。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/python/lightop/communication/multinode_all_gather.py#L57-L114"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "kind": "算法候选",
+    "priority": "优先",
+    "title": "IB 多轨与卡网亲和性",
+    "routes": [
+      "ib",
+      "rdma",
+      "mixed"
+    ],
+    "ops": [
+      "allgather",
+      "embedding",
+      "allreduce",
+      "reducescatter"
+    ],
+    "note": "按实际 NUMA、HCA、进程绑定，先量一对再量多对。试按各端口实测能力分发条带，分开测本地重排与跨机投递。",
+    "locator": "检查端口收发增量、首块和尾块时延，区分单端口饱和与慢消费者反压。",
+    "url": "https://www.kernel.org/doc/Documentation/ABI/stable/sysfs-class-infiniband"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "双机",
+    "kind": "算法候选",
+    "priority": "优先",
+    "title": "双机词表定向交换",
+    "routes": [
+      "ib",
+      "rdma",
+      "hylink",
+      "mixed"
+    ],
+    "ops": [
+      "embedding"
+    ],
+    "note": "先按词表所有者聚合请求，同一目标主机的重复 ID 试去重，回传后机内按逆映射恢复位置。",
+    "locator": "计入 ID、行数据、逆索引和同步，对照稠密路径和单机定向实现。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/vocab_embedding_exchange.cu"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "单机",
+    "kind": "算法候选",
+    "priority": "优先",
+    "title": "交替回绕与异步消费",
+    "routes": [
+      "single"
+    ],
+    "ops": [
+      "allgather",
+      "embedding",
+      "combine",
+      "dispatch"
+    ],
+    "note": "让生产、发布、读取和释放都绑定同一代 slot。分块后按消费者最后读完成事件再回收。",
+    "locator": "插入慢读者，测试连续多轮交替张量形状、捕图与多流使用。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/ipc_barrier.cu"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "CP Gather",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "CP · 同样字节看交错行号",
+    "ops": [
+      "allgather"
+    ],
+    "note": "等长轮转切分的输出应按源行再按逻辑 rank 展开。让最终写回直接完成映射。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/ipc_all_gather.cu#L37-L71",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/bench_cp.py --dry-run --rows 4096 --cols 512 --layout interleave",
+    "observe": "每卡 4 MiB。输出行 1 取 rank 1 的行 0，行 8 取 rank 0 的行 1。用 rank_major 复测是否还需要融合。",
+    "routes": [
+      "single"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "CP Gather",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "CP · 消费者已接受 rank 顺序",
+    "ops": [
+      "allgather"
+    ],
+    "note": "检查生产者或消费者是否可直接使用库输出，省掉布局转换或中间拷贝。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/ipc_all_gather.cu#L111-L149",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/bench_cp.py --dry-run --rows 4096 --cols 512 --layout rank_major",
+    "observe": "第 4096 行开始是 rank 1 的分片。与交错样例的字节完全相同，不能复用对方的性能结论。",
+    "routes": [
+      "single"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "CP Gather",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "CP · 超过历史 4 MiB 条件",
+    "ops": [
+      "allgather"
+    ],
+    "note": "先直接构造更大槽位验证库能力，再试分条带、生产者直写或局部消费。单个旧框架阈值不决定库性能。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/python/lightop/communication/ipc_peer_buffer.py#L112-L158",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/bench_cp.py --dry-run --rows 4096 --cols 5120 --layout interleave",
+    "observe": "输入每卡 40 MiB，全量输出每卡 320 MiB。显存还要计入对照、临时区、双槽和上下游活跃张量。",
+    "routes": [
+      "single"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "CP Gather",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "CP · 尾行与非向量路径",
+    "ops": [
+      "allgather"
+    ],
+    "note": "验证等长小尾块对齐。对不满足宽向量条件的行试标量尾部与主体向量化。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/ipc_all_gather.cu#L89-L110",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/bench_cp.py --dry-run --rows 17 --cols 514 --layout interleave",
+    "observe": "每行 1028 B，满足 4B 而非 16B。对照 512 列并检查真实命中分支。变长 rank 需另建映射。",
+    "routes": [
+      "single"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "CP Gather",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "CP · 传输后只用部分行",
+    "ops": [
+      "allgather"
+    ],
+    "note": "先算完整输出再量消费者所读的真实行集合。对照有索引开销的稀疏收集、局部消费或跳过物化。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/test/ci_tests/test_communication.py#L21-L99",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/bench_cp.py --dry-run --world-size 4 --rows 128 --cols 512 --layout interleave",
+    "observe": "完整输出 512 KiB。实际只读四分之一时可重新估算收益上界，不能少算必须产生的 KV。",
+    "routes": [
+      "single"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "CP Gather",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "CP · 双机交换与本地扩散",
+    "ops": [
+      "allgather"
+    ],
+    "note": "两机各 8 卡。将平面收集和同位卡互换加机内拉取按相同输出对比。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/python/lightop/communication/multinode_all_gather.py#L57-L114",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/bench_cp.py --dry-run --nodes 2 --world-size 16 --rows 4096 --cols 1024 --layout interleave",
+    "observe": "每卡 8 MiB，输出每卡 128 MiB；理想双机每方向跨机数据 64 MiB。unknown 需要另外确认载荷。",
+    "routes": [
+      "ib",
+      "rdma",
+      "hylink",
+      "mixed",
+      "unknown"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "CP Gather",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "CP · HyLink 条带与直访",
+    "ops": [
+      "allgather"
+    ],
+    "note": "用有向卡对测单对和多对争用。只有确认可直访的卡对才尝试远读或远写，另保留跨机集合交换候选。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/multinode_all_gather.cu#L118-L135",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/bench_cp.py --dry-run --nodes 2 --world-size 8 --rows 1024 --cols 1024 --route hylink",
+    "observe": "双机每机四卡，跨机下界每方向 8 MiB。route 仅为情景标签，不是测量结果。",
+    "routes": [
+      "hylink",
+      "mixed"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "CP Gather",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "CP · IB 网卡配对与并发",
+    "ops": [
+      "allgather"
+    ],
+    "note": "按 NUMA 和端口归组，核对收发增量、条带完成时刻和最后一个消费者。",
+    "url": "https://www.kernel.org/doc/Documentation/ABI/stable/sysfs-class-infiniband",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/bench_cp.py --dry-run --nodes 2 --world-size 16 --rows 1024 --cols 1024 --route ib",
+    "observe": "每方向必要数据 16 MiB。分轨后用链路计数和末块延迟做反馈，不能根据标注推断实际带宽。",
+    "routes": [
+      "ib",
+      "rdma",
+      "mixed"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "MoE 量化",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "Dispatch · 整行 INT8 与零行",
+    "ops": [
+      "dispatch"
+    ],
+    "note": "核对每个 source/token 的 q、scale 和专家输入。先确定后端的取整约定及全零行处理。",
+    "url": "https://github.com/QAQhh/DeepGEMM-megamoe-w8a8/blob/14c4650e144de69a2a25fdb5d3ad952cb088a47a/megamoe/dcu_megamoe_opt/csrc/kernels/w4a8_route.cu#L397-L461",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/check_moe.py --demo --group-size row",
+    "observe": "看 reference.dispatch。第二个 token 为零行。示例为最近偶数舍入，不能自动代表某版 MegaMoE。"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "MoE 量化",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "Combine · 卡内多路聚合与去重",
+    "ops": [
+      "combine"
+    ],
+    "note": "同一来源 token 的所有路由槽位先乘权重，在各专家卡本地累加。接收时每个有效 rank 只取一次。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/moe_int8_combine.cu#L42-L118",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/check_moe.py --demo --group-size 2",
+    "observe": "示例第一个 token 有三条路由，两张专家卡，得到两份 partial。检查重复专家与同卡多条路由是否全部贡献。"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "MoE 量化",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "Combine · 整行 scale 误差",
+    "ops": [
+      "combine"
+    ],
+    "note": "对比同一极值输入的整行与分组误差，观察小值被量化为零后对下游的影响。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/moe_int8_combine.cu#L119-L208",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/check_moe.py --demo --group-size row",
+    "observe": "CPU 小例子相对未量化 BF16 部分和的最大绝对误差为 0.25。改成组宽 2 重试，勿外推到模型精度。"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "MoE 量化",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "Combine · 非整除尾组",
+    "ops": [
+      "combine"
+    ],
+    "note": "用非整除行宽对照尾组 mask、scale 个数和逆映射。源码链接只作已有实现参考，尾组属于扩展设计。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/test/ci_tests/test_communication.py#L141-L214",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/check_moe.py --demo --group-size 3",
+    "observe": "合成宽 5，组数 2。最后一组只含 2 个有效值，核对 scale 是否被未填充元素污染。"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "MoE 量化",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "MoE · 跨机副本按目的端去重",
+    "ops": [
+      "dispatch",
+      "combine"
+    ],
+    "note": "同一 token 在对端多张卡时，对比逐卡发送和先按机聚集再分发。回程可评估同主机部分和。",
+    "url": "https://github.com/QAQhh/DeepEP-das/blob/ef18ac92f001c7343f192952eab1e5b354bee3a0/csrc/deep_ep.cu#L43-L52",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/route_cost.py --demo --groups row,256",
+    "observe": "跨机按卡整行 10248 B，按机 5124 B。另计机内分发与同步。逻辑字节与实际链路数据分开。",
+    "routes": [
+      "ib",
+      "rdma",
+      "hylink",
+      "mixed",
+      "unknown"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "MoE 量化",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "MoE · 数据和 scale 字节拆分",
+    "ops": [
+      "dispatch",
+      "combine"
+    ],
+    "note": "不要把整行量化所有收益归给少传 scale。检查线程切分、归约、并发和回写。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/python/lightop/communication/moe_int8_combine.py#L20-L54",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/route_cost.py --demo --hidden 5120 --groups 128,256,row",
+    "observe": "每行分别为 5280、5200、5124 B；256 到整行只少 76 B。"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "MoE 量化",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "MoE · 改行宽后的格式代价",
+    "ops": [
+      "dispatch",
+      "combine"
+    ],
+    "note": "对新隐藏维度先估算逻辑字节和尾组，再调整生产者与消费者。示例不要求真实算子已支持该形状。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/moe_int8_combine.cu#L329-L377",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/route_cost.py --demo --hidden 4097 --groups 128,256,row",
+    "observe": "组宽 256 时有 17 个 scale，末组只有一个元素。检查实际地址对齐和填充开销。"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "MoE 量化",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "Combine · 小批下的投递成本",
+    "ops": [
+      "combine"
+    ],
+    "note": "同一核在小批和大批可能有不同优劣。先观察队列、同步与 kernel 提交的固定成本。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/python/lightop/communication/moe_int8_combine.py#L54-L144",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/bench_combine.py --dry-run --tokens 128",
+    "observe": "每卡 768 行专家输出，目标 5 张卡。真机分别测 group256 与 row5120，比较相同精度预算下的结果。",
+    "routes": [
+      "single"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "MoE 量化",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "Combine · 完整块与共享显存区",
+    "ops": [
+      "combine"
+    ],
+    "note": "按峰值路由复用槽位，区分分配容量与实际经过链路的字节。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/python/lightop/communication/moe_int8_combine.py#L27-L53",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/bench_combine.py --dry-run --tokens 4096",
+    "observe": "每卡 24576 行专家输出，两种布局的数据区容量为 170393600 和 167903232 B。计时还要包含安全回收。",
+    "routes": [
+      "single"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "MoE 量化",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "Combine · 相邻大块复测",
+    "ops": [
+      "combine"
+    ],
+    "note": "对形状相近但生产频率不同的块做配对试验，检查尾部 tile 与发送、接收并发。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/moe_int8_combine.cu#L209-L298",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/bench_combine.py --dry-run --tokens 3968",
+    "observe": "每卡 23808 行专家输出。用与 4096 相同的构建、布局和真实路由复核是否值得特化。",
+    "routes": [
+      "single"
+    ]
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "CP Gather",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "CP · 完全不物化全量 Gather",
+    "ops": [
+      "allgather"
+    ],
+    "note": "从消费位置反推来源，按需要的行取数据。这里以现有全量路径为对照，新方案只验逻辑映射。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/ipc_all_gather.cu#L37-L71",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/probe_alternatives.py sparse",
+    "observe": "含空分片、重复行和最后一行，示例中单个消费者的远端行数据从 3072 B 变成 1024 B。还需测索引、其他消费者、链路争用和真实注意力输出。"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "MoE 量化",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "MoE · 试一种新的 INT4 载荷",
+    "ops": [
+      "dispatch",
+      "combine"
+    ],
+    "note": "用当前 INT8 设计作为对照，单独研究低比特打包误差与奇数尾部。CPU 例采用最近偶数舍入，不代表已有 HIP 支持。",
+    "url": "https://github.com/HYGON-AI/lightop/blob/902e1d7bd599d78b5bff92c0cd6d3c3b344e39bd/csrc/kernels/communication/moe_int8_combine.cu#L119-L208",
+    "locator": "CPU 合成样例，实际性能请在目标机复测。",
+    "example": "python scripts/probe_alternatives.py codec",
+    "observe": "合成 5 元素行，含一个 FP32 scale 的 INT4 / INT8 分别 7 和 9 B。位打包可逆不代表量化无损。"
+  }
+]

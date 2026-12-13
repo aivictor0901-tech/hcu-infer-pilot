@@ -44,6 +44,8 @@ REGULAR_SKILLS=(
   "model-pr-optimization-history|${REPO_ROOT}/model-pr-optimization-history"
   "model-pr-optimization-hg-history|${REPO_ROOT}/model-pr-optimization-hg-history"
   "lightop-kernel-knowledge|${REPO_ROOT}/skills/lightop-skills/knowledge"
+  "hcu-comm-agent-loop|${REPO_ROOT}/skills/hcu-comm-agent-loop"
+  "hcu-comm-knowledge|${REPO_ROOT}/skills/hcu-comm-knowledge"
   "hcu-aiter-moe-tuning|${REPO_ROOT}/skills/hcu-aiter-moe-tuning"
   "kb-update|${REPO_ROOT}/skills/kb-update"
   "kb-ingest|${REPO_ROOT}/skills/kb-ingest"
@@ -91,6 +93,8 @@ Installed skills:
   model-pr-optimization-history
   model-pr-optimization-hg-history
   lightop-kernel-knowledge
+  hcu-comm-agent-loop
+  hcu-comm-knowledge
   hcu-aiter-moe-tuning
   kb-update
   kb-ingest
@@ -141,6 +145,8 @@ resolve_repo_root() {
     "model-pr-optimization-history|${REPO_ROOT}/model-pr-optimization-history"
     "model-pr-optimization-hg-history|${REPO_ROOT}/model-pr-optimization-hg-history"
     "lightop-kernel-knowledge|${REPO_ROOT}/skills/lightop-skills/knowledge"
+    "hcu-comm-agent-loop|${REPO_ROOT}/skills/hcu-comm-agent-loop"
+    "hcu-comm-knowledge|${REPO_ROOT}/skills/hcu-comm-knowledge"
     "hcu-aiter-moe-tuning|${REPO_ROOT}/skills/hcu-aiter-moe-tuning"
     "kb-update|${REPO_ROOT}/skills/kb-update"
     "kb-ingest|${REPO_ROOT}/skills/kb-ingest"

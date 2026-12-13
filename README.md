@@ -10,6 +10,7 @@
 - 排查 SGLang 线上服务异常
 - 围绕一个模型持续做 SGLang SOTA 优化闭环
 - 为 LightOp / DCU / ROCm 场景查找 kernel 证据、profiling 证据和下一步优化方向
+- 优化 gfx936 和 gfx938 的单机、双机通信算子，验证 LightOp 接入 SGLang 后的实际收益
 - 为新模型、TP/EP 组合和 gfx 架构收集并调优 AITER ASM fused-MoE 配置
 - 抓取模型真实 GEMM，对 hipBLASLt 与 NMZ rocBLAS 做 token M 调优、最近兼容点配置补齐和单算子精度/性能验证
 
@@ -23,7 +24,7 @@
 
 ## Skills 总览
 
-下表汇总当前仓库的 **25 个独立 Skill / 知识入口**，以及安装脚本引用的 **6 个 Humanize 辅助 Skill**。名称链接指向对应使用说明；子模块辅助技能需先初始化 `skills/lightop-skills`。下方保留常用技能的详细说明和提示词示例。
+下表汇总当前仓库的 **27 个独立 Skill / 知识入口**，以及安装脚本引用的 **6 个 Humanize 辅助 Skill**。名称链接指向对应使用说明；子模块辅助技能需先初始化 `skills/lightop-skills`。下方保留常用技能的详细说明和提示词示例。
 
 | 类别 | Skill / 入口 | 大概功能 | 主要产物或适用场景 |
 | --- | --- | --- | --- |
@@ -45,6 +46,8 @@
 | MoE 调优 | [hcu-aiter-moe-tuning](skills/hcu-aiter-moe-tuning/SKILL.md) | 从真实模型与 TP/EP 配置收集 AITER ASM fused-MoE shape，调优并校验配置表。 | gfx/量化相关的 CSV、覆盖检查、数值与服务验证。 |
 | LightOp | [lightop-kernel-knowledge](skills/lightop-kernel-knowledge/SKILL.md) | 优先检查本地 LightOp 实现，再检索 ROCm/HIP/库及框架证据。 | 实现、测试、dispatch、配置和跨平台迁移依据。 |
 | LightOp | [lightop-kernel-agent-loop](skills/lightop-kernel-agent-loop/SKILL.md) | 依据 HIP 性能证据新增或优化 LightOp 算子，完成构建、正确性、计时、ISA 与消融归因。 | 可复现、可回退的算子实现和验证记录；本仓独立入口直接驱动证据闭环。 |
+| 通信优化 | [hcu-comm-agent-loop](skills/hcu-comm-agent-loop/SKILL.md) | 面向 gfx936、gfx938 优化自定义通信算子和框架调用路径，按实际拓扑选择单机、双机 HyLink 或双机 IB 方案。 | 算子实现、框架适配、精度与性能对照。 |
+| 通信知识 | [hcu-comm-knowledge](skills/hcu-comm-knowledge/SKILL.md) | 按平台、传输路径和算子检索通信优化方法与源码依据。 | 可验证的优化思路、适用条件和参考实现。 |
 | DCU Prof | [dcu-profiler-report](skills/dcu-profiler-report/SKILL.md) | 从 hipprof 入手，必要时深入 counters、ROCm/DTK profiler 与 ISA，解释 kernel 瓶颈。 | API/kernel/memory 证据和下一步具体算子修改建议。 |
 | 模型/Kernel 诊断 | [kernel-model-triage](skills/kernel-model-triage/SKILL.md) | 对 HCU 训练/推理任务进行模型到 kernel 的跨层测试、性能及精度问题定位。 | 可比基线、OOM/编译/多卡问题诊断、回归与优化验收方案。 |
 | HIP 基线 | [kernel-hip-baseline](skills/kernel-hip-baseline/SKILL.md) | 将 Torch、Triton、Python 或 CUDA/C++ 参考实现转换为 HCU HIP/C++ baseline。 | 可编译 `kernel.hip` 与正确性 harness，作为后续优化起点。 |
@@ -59,7 +62,7 @@
 | 计划（子模块） | [humanize-refine-plan](skills/lightop-skills) | 复核并细化已有计划。 | 修订后的步骤、约束和验证安排。 |
 | 迭代复核（子模块） | [humanize-rlcr](skills/lightop-skills) | 组织 Humanize/RLCR 实施与复核循环。 | 有检查和停止规则的迭代记录。 |
 
-**安装覆盖说明：** 当前 `install_all_skills.sh` 注册了 23 个安装项，并不自动安装表中所有独立目录。`gemm-tuning`、`one-click-quant` 及六个 `kernel-*` 入口可按“方式二”单独安装。本仓已有独立版本的 `lightop-kernel-knowledge`、`lightop-kernel-agent-loop` 和 `dcu-profiler-report`，但一键安装器目前仍从 `lightop-skills` 子模块或其 Humanize 运行时取对应内容；使用时核对实际安装来源，不能将它们视为同一版本。两个历史知识目录的 frontmatter 均使用 `model-pr-history-knowledge`，引用时同时说明目录，以免混淆社区 PR 与本地 fork 历史。
+**安装覆盖说明：** 当前 `install_all_skills.sh` 注册了 25 个安装项，覆盖 19 个独立入口和 6 个 Humanize 辅助 Skill。`gemm-tuning`、`one-click-quant` 及六个 `kernel-*` 入口可按“方式二”单独安装。本仓已有独立版本的 `lightop-kernel-knowledge`、`lightop-kernel-agent-loop` 和 `dcu-profiler-report`，但一键安装器目前仍从 `lightop-skills` 子模块或其 Humanize 运行时取对应内容；使用时核对实际安装来源，不能将它们视为同一版本。两个历史知识目录的 frontmatter 均使用 `model-pr-history-knowledge`，引用时同时说明目录，以免混淆社区 PR 与本地 fork 历史。
 
 ### 1. `llm-serving-auto-benchmark`
 
@@ -304,14 +307,43 @@ $hipblaslt-rocblas-tuning
 未经确认不要覆盖系统库、占用 GPU 或启动服务。
 ```
 
+### 13. `hcu-comm-agent-loop` 与 `hcu-comm-knowledge`
+
+**独立通信 Agent**　项目角色 [hcu_comm_optimizer](.codex/agents/hcu-comm-optimizer.toml) 可直接承担优化任务。它使用 [主流程](skills/hcu-comm-agent-loop/SKILL.md) 和 [知识检索](skills/hcu-comm-knowledge/SKILL.md)，按 [LightOp 接入规范](skills/hcu-comm-agent-loop/references/lightop-integration.md) 关联本机 LightOp Skill。通信实现、Python API 和测试放入目标 LightOp 仓库，框架保留调度、选路及调用。
+
+使用 Python 3.10+ 运行 `python tools/package_hcu_comm.py hcu-comm-optimizer.zip` 可独立打包，不依赖 LightOp 子模块。解压后保留 `.codex/agents/` 和 `.agents/skills/`，参见 [Codex 自定义 Agent](https://developers.openai.com/codex/subagents/) 和 [项目 Skill](https://developers.openai.com/codex/skills/)。仓库的一键安装只注册 Skill，角色文件按项目加载。
+
+可直接交给 Agent 的两类任务有 [CP Gather 加速](skills/hcu-comm-agent-loop/references/cp-gather.md) 和 [MoE 通信量化](skills/hcu-comm-agent-loop/references/moe-quant.md)。前者附带单机和双机 Gather 对照，后者附带 Dispatch 数值参考、路由流量估算与单机 Combine 对照。优化方向可自由选择，注意 [精度及通信安全](skills/hcu-comm-agent-loop/references/communication-safety.md)。从仓库根目录查看离线样例。
+
+~~~bash
+python skills/hcu-comm-knowledge/scripts/query.py --task cp-gather --examples
+python skills/hcu-comm-knowledge/scripts/query.py --task moe-quant --examples
+python skills/hcu-comm-agent-loop/scripts/check_moe.py --demo --group-size row
+~~~
+
+用 `hcu-comm-agent-loop` 优化 gfx936、gfx938 上的通信算子和 SGLang 调用路径。先从拓扑、运行日志和实测确认数据经过的链路。双机可能使用 HyLink 或 InfiniBand（IB），同一任务的不同通信阶段也可能走不同路径。
+
+- 单机可尝试将 AllGather 和目标布局重排融合，或在 EP Combine 回传前完成卡内加权归约。
+- 双机先比较跨机流量与等待时间。走 HyLink 时关注卡对可达性和并发争用，走 IB 时关注 HCU 与网卡亲和性、分块和流水传输。
+- 比较同一输入和目标布局下的完整算子耗时，结合各 rank 的 Prof 定位收益，再复测框架吞吐、延迟与精度。
+
+只查优化方法和源码时，使用 `hcu-comm-knowledge`。两个通信 Skill 可独立于 Humanize 使用。已有模型级优化流程时，将通信优化作为其中一步，沿用同一组基线和验收记录。
+
+```text
+$hcu-comm-agent-loop
+优化 gfx936 单机八卡的 CP AllGather。对照 RCCL 加重排的完整耗时，接入 SGLang 并验证模型收益。
+
+$hcu-comm-knowledge
+结合这份 gfx938 双机拓扑和通信日志，判断 EP Dispatch 和 Combine 的实际传输路径，列出优先验证的提速方案。
+```
+
 ## 安装方式
 
 ### 方式一：使用一键安装脚本（推荐）
 
-仓库根目录提供了 `install_all_skills.sh`，用于安装本仓库维护的全部主 skills。默认安装到 Codex 的 skills 目录：
+根目录的 `install_all_skills.sh` 按清单批量安装 Skill。全量安装会检查 `skills/lightop-skills` 子模块。只使用通信功能时，可以按方式二直接复制两个通信目录。默认 Codex 安装目录如下。
 
 ```text
-git submodule update --init --recursive
 ${CODEX_HOME:-$HOME/.codex}/skills
 ```
 
@@ -367,7 +399,7 @@ git submodule update --init --recursive
 ./install_all_skills.sh --copy --force
 ```
 
-脚本会安装本仓库维护的主 skills：
+脚本安装下列 25 项。
 
 - `llm-serving-auto-benchmark`
 - `llm-torch-profiler-analysis`
@@ -379,6 +411,8 @@ git submodule update --init --recursive
 - `model-pr-optimization-history`
 - `model-pr-optimization-hg-history`
 - `lightop-kernel-knowledge`
+- `hcu-comm-agent-loop`
+- `hcu-comm-knowledge`
 - `hcu-aiter-moe-tuning`
 - `kb-update`
 - `kb-ingest`
@@ -405,6 +439,8 @@ mkdir -p ~/.codex/skills
 cp -a /path/to/DCU-Infer-Pilot/skills/llm-serving-auto-benchmark ~/.codex/skills/
 cp -a /path/to/DCU-Infer-Pilot/skills/llm-torch-profiler-analysis ~/.codex/skills/
 cp -a /path/to/DCU-Infer-Pilot/skills/model-architecture-diagram ~/.codex/skills/
+cp -a /path/to/DCU-Infer-Pilot/skills/hcu-comm-agent-loop ~/.codex/skills/
+cp -a /path/to/DCU-Infer-Pilot/skills/hcu-comm-knowledge ~/.codex/skills/
 cp -a /path/to/DCU-Infer-Pilot/skills/hcu-aiter-moe-tuning ~/.codex/skills/
 cp -a /path/to/DCU-Infer-Pilot/skills/hipblaslt-rocblas-tuning ~/.codex/skills/
 ```
@@ -441,6 +477,8 @@ cd DCU-Infer-Pilot
 $llm-serving-auto-benchmark ...
 $llm-torch-profiler-analysis ...
 $sglang-prod-incident-triage ...
+$hcu-comm-agent-loop ...
+$hcu-comm-knowledge ...
 $hcu-aiter-moe-tuning ...
 $hipblaslt-rocblas-tuning ...
 ```
@@ -451,6 +489,7 @@ $hipblaslt-rocblas-tuning ...
 - 看 trace 时，优先用 `llm-torch-profiler-analysis`
 - 排查线上问题时，优先用 `sglang-prod-incident-triage`
 - 做 SGLang 持续优化时，优先用 `sglang-sota-humanize-loop`
+- 优化通信算子与框架接入时，用 `hcu-comm-agent-loop`。仅查通信知识时，用 `hcu-comm-knowledge`
 - 查历史证据时，优先用 `model-pr-optimization-history` 或 `model-pr-optimization-hg-history`
 - 调 GEMM 算子库时，优先用 `hipblaslt-rocblas-tuning`
 

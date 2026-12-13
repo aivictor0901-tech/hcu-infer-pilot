@@ -1,0 +1,6 @@
+interface:
+  display_name: "HCU 通信知识检索"
+  short_description: "按目标架构和实际链路查通信源码、优化方法与验证案例"
+  default_prompt: "使用 $hcu-comm-knowledge 查询双机 AllGather 的拓扑选择与融合优化。"
+policy:
+  allow_implicit_invocation: true
