@@ -11,4 +11,9 @@ source:
 
 ## 使用
 
-由 [SKILL.md](SKILL.md) 进入，或直接指明 `$hcu-comm-agent-loop`。面向 gfx936 和 gfx938。Python 3.10+ 标准库可运行离线工具。真实测量需要相应的构建环境和目标硬件。
+加载后任选一句即可。
+
+- 帮我优化 DeepSeek-V4.1 Prefill 阶段的 CP AllGather 通信性能。
+- 帮我优化 DeepSeek-V4.1 的 MoE 通信量化。
+
+也可指定 `$hcu-comm-agent-loop` 或打开 [SKILL.md](SKILL.md)。面向 gfx936 和 gfx938。Python 3.10+ 标准库可运行离线工具。真实测量需要相应的构建环境和目标硬件。

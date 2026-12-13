@@ -26,9 +26,20 @@ GUIDE = """# HCU 通信算子优化 Agent
 
 解压后保留隐藏目录。将这个目录作为独立项目打开，或将其中的 Agent 文件和两套 Skill 合入你的项目。已有同名文件时先比较。无需安装完整 hcu-infer-pilot 或初始化子模块。
 
+## 一句话开始
+
+在已加载 Skill 的项目中任选一句发送，模型可替换为当前项目的模型。
+
+> 帮我优化 DeepSeek-V4.1 Prefill 阶段的 CP AllGather 通信性能。
+
+> 帮我优化 DeepSeek-V4.1 的 MoE 通信量化。
+
+默认从当前工程和可用的服务记录核对配置与基线。可以补充“只优化 Combine”或“只分析，不改代码”来限定范围。
+
+## 其他入口
+
 - 角色配置位于 .codex/agents/hcu-comm-optimizer.toml。在支持自定义角色的 Codex 项目中，可要求主 Agent 将通信任务交给 hcu_comm_optimizer。
 - 直接使用 $hcu-comm-agent-loop 可以独立执行优化。使用 $hcu-comm-knowledge 检索方法。两个入口在 .agents/skills/ 下。没有自动发现时，可以直接指定对应的 SKILL.md 路径。
-- 示例任务　请 hcu_comm_optimizer 核对 gfx938 双机 CP 组的真实载荷路径，优化每卡 8 MiB 的 AllGather。算子交付 LightOp，框架只做调度和调用，保持 Decode 不变。分别报告算子正确性、最慢 rank 和服务验证情况。
 - 离线脚本使用 Python 3.10+ 标准库。真实构建和多卡测试需要用户的目标工程、工具链和硬件。另装的 LightOp Skill 通过本地路径关联，未安装时可查随包接入手册。
 
 两个常见任务都可以直接交给 Agent 开发，也可以把已有试验当作起点。知识库里的建议不限制新算法。

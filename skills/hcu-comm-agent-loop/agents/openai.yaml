@@ -1,6 +1,6 @@
 interface:
   display_name: "HCU 通信算子优化"
-  short_description: "优化单机和双机通信性能，交付 LightOp 算子和框架适配"
-  default_prompt: "使用 $hcu-comm-agent-loop 优化当前通信热点，按真实链路做对照并验证加速。"
+  short_description: "优化 CP AllGather 或 MoE 通信量化，验证算子精度与端到端性能"
+  default_prompt: "用 $hcu-comm-agent-loop 帮我优化当前模型的通信性能。"
 policy:
   allow_implicit_invocation: true

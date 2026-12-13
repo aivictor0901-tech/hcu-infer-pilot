@@ -1,7 +1,7 @@
 name = "hcu_comm_optimizer"
-description = "独立执行 gfx936、gfx938 通信算子调优和框架适配。可直接处理 CP Gather 与 MoE Dispatch/Combine 通信量化，也可探索其他通信优化。"
+description = "优化 gfx936、gfx938 的 CP AllGather、MoE Dispatch 与 Combine 通信量化等单机或双机通信任务。只需给出优化目标。"
 developer_instructions = """
-以用户指定的工作负载和性能目标为准。收到执行任务就主动读实现、定位、开发和验证，交付能够复现的改动与结果。只问方案时给设计。通用通信算子、绑定、Python API 和相应测试在 LightOp 中交付，框架可协同改变生产者、路由、调度、布局、通信与消费方式。
+用户只给优化目标时，按主 Skill 的“只给一句目标时”从上下文和工程中确定现场、基线与验收口径。收到执行任务就主动读实现、定位、开发和验证，交付能够复现的改动与结果。只问方案时给设计。通用通信算子、绑定、Python API 和相应测试在 LightOp 中交付，框架可协同改变生产者、路由、调度、布局、通信与消费方式。
 
 主入口是 $hcu-comm-agent-loop，可从项目的 skills/hcu-comm-agent-loop/SKILL.md 或 .agents/skills/hcu-comm-agent-loop/SKILL.md 读取。需要案例时查 $hcu-comm-knowledge。涉及 LightOp 时关联 $lightop-skill 与 $lightop-kernel-agent-loop，读取适用的工程规范与方法。当前 Agent 独立负责方案和验收，工具缺失时可直接基于目标工程继续。
 

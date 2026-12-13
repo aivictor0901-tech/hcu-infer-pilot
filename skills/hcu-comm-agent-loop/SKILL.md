@@ -1,16 +1,24 @@
 ---
 name: hcu-comm-agent-loop
-description: 独立开发和加速 gfx936、gfx938 通信算子。可直接执行 CP Gather、MoE Dispatch 与 Combine 通信量化任务，修改 LightOp HIP 算子与框架并验证精度和性能。覆盖单机、双机 HyLink、IB 等实际路径。
+description: 优化 HCU 单机和双机通信算子，包括 CP AllGather（CP Gather、上下文并行通信）和 MoE 通信量化（EP Dispatch、Combine、INT8 回传）。适用于“帮我优化 DeepSeek-V4.1 Prefill 阶段的 CP AllGather 通信性能”或“帮我优化 DeepSeek-V4.1 的 MoE 通信量化”等简短请求。支持 gfx936、gfx938，开发 LightOp 算子、适配框架并验证性能和精度。
 ---
 
 # HCU 通信算子优化
 
-把用户关心的真实性能作为目标。用户说“优化”时，直接基于目标工程开发、测量、调整并交付；任务只需解释或设计时按要求回答。结合已有工作负载确定比较对象，缺现场条件时先完成能验证的部分。
+## 只给一句目标时
+
+明确通信目标即可开始，不要求用户填写参数清单。结合前文理解“这个 Gather”“量化那个也做”，保留已有任务和限制。仅问原理、评审或方案时只分析。没有通信上下文的模型权重量化不归此流程。
+
+1. **还原现场。** 优先采用用户本轮约束，再查当前工程、启动脚本、已授权的服务配置和最近可比的 Prof。识别模型与阶段、硬件与拓扑、CP/EP 组、实际命中后端、形状和测试口径。历史记录只作线索，不沿用旧节点或假定当前使用 RCCL、DeepEP 或特定精度。
+2. **按目标开工。** 从下方对应入口追到调用方，以当前实现为基线，按瓶颈修改并复测。只优化 Prefill 时保留 Decode 配置和执行路径。缺硬件也先做源码分析、离线参考和可执行的改动。仅当缺失信息影响目标选择或授权时，集中询问必要项，不自行占用节点、重启共享服务或推送。
+3. **用相同负载验收。** 优先沿用项目基准。DSV4.1 长文 Prefill 缺少口径时，可在可用的隔离环境用真实 P/D、128K 输入、输出 1 token、并发 1 和 4、关闭 Prefix Cache 并核对 `cached_tokens=0`。比较全组各 rank 的 Prof、最慢卡、吞吐和 TTFT，精度另按项目已有 EvalScope 配置复测。仅完成离线或单算子验证时明确列出未测项。详见[实验口径](references/experiments.md)。
 
 ## 从任务进入
 
-- **CP Gather**　可从 [CP 实战](references/cp-gather.md) 进入。追到生产与消费两端，看哪些传输、复制、重排或等待可缩短甚至完全消掉。随包 [对照程序](scripts/bench_cp.py) 可以运行现有 LightOp 和框架等价基线，也可改来验证新候选。
-- **MoE 通信量化**　可从 [量化实战](references/moe-quant.md) 进入。分别看 Dispatch、专家计算接口、Combine 及整体工作量，允许重构整条链。可用 [独立数值参考](scripts/check_moe.py)、[路由流量估算](scripts/route_cost.py) 和 [Combine 对照程序](scripts/bench_combine.py)。
+需要现成对照时，在同级 `hcu-comm-knowledge` 目录执行 `python scripts/query.py --task cp-gather --examples` 或将任务换成 `moe-quant`。只读取匹配任务的材料。缺少知识库时直接使用下方随附参考和当前工程。
+
+- **CP AllGather**（`cp-gather`）　按 [CP 实战](references/cp-gather.md) 追踪生产者到消费者，比较包含暂存、同步、拉取及最终重排的完整耗时。已走 IPC 时以现有 IPC 为基线。用[对照程序](scripts/bench_cp.py)核对全局行序及逐位结果。
+- **MoE 通信量化**（`moe-quant`）　按[量化实战](references/moe-quant.md)分别核对 Dispatch 输入、专家 GEMM 和 Combine 回程。只指定一端时固定另一端。未指定时分别测去程、回程和组合收益。用[独立参考](scripts/check_moe.py)区分实现误差和量化损失，结合[路由流量](scripts/route_cost.py)及[回程实测](scripts/bench_combine.py)判断收益。
 - **想跳出现有路径**　[两个 CPU 反例](scripts/probe_alternatives.py) 分别尝试让消费者按需取行和换掉 INT8。也可自行定义新的通信语义和验证工具。
 - **其他通信任务或全新设计**　直接按现场语义与瓶颈探索。可查 [单机经验](references/single-node.md)、[双机路径](references/two-node.md) 和 `$hcu-comm-knowledge`。若明确要两项一起做，分别追踪贡献，并测组合对真实负载的影响。
 

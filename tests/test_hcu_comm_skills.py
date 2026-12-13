@@ -150,6 +150,13 @@ class CommunicationSkillsTest(unittest.TestCase):
                 z.extractall(tmp)
             skills = Path(tmp) / ".agents/skills"
             folder = skills / LOOP.name
+            policy = (folder / "agents/openai.yaml").read_text(encoding="utf-8")
+            self.assertRegex(policy, r"(?m)^\s+allow_implicit_invocation:\s*true\s*$")
+            guide = (Path(tmp) / "使用说明.md").read_text(encoding="utf-8")
+            prompts = [s.removeprefix("> ").strip() for s in guide.splitlines()
+                       if s.startswith("> ") and "$" not in s]
+            for topic in ("CP AllGather", "MoE 通信量化"):
+                self.assertTrue(any(topic in p for p in prompts), topic)
             self.assertEqual(self.run_cli(folder / "scripts/resolve_lightop.py",
                                           "--root", skills)["guides"], [])
             rows = self.run_cli(skills / KB.name / "scripts/query.py", "--arch", "gfx938",

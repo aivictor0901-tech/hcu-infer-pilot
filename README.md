@@ -309,6 +309,14 @@ $hipblaslt-rocblas-tuning
 
 ### 13. `hcu-comm-agent-loop` 与 `hcu-comm-knowledge`
 
+通信 Skill 加载后，任选一句发给 Codex 即可，无需输入 Skill 名称或填写环境参数。
+
+> 帮我优化 DeepSeek-V4.1 Prefill 阶段的 CP AllGather 通信性能。
+
+> 帮我优化 DeepSeek-V4.1 的 MoE 通信量化。
+
+Agent 会从当前工程、启动脚本和可用的 Prof 核对实际执行路径，沿用现有测试口径。只优化一端时直接说“只优化 Combine，保持 Dispatch 不变”。仅需分析时加上“只分析，不改代码”。
+
 **独立通信 Agent**　项目角色 [hcu_comm_optimizer](.codex/agents/hcu-comm-optimizer.toml) 可直接承担优化任务。它使用 [主流程](skills/hcu-comm-agent-loop/SKILL.md) 和 [知识检索](skills/hcu-comm-knowledge/SKILL.md)，按 [LightOp 接入规范](skills/hcu-comm-agent-loop/references/lightop-integration.md) 关联本机 LightOp Skill。通信实现、Python API 和测试放入目标 LightOp 仓库，框架保留调度、选路及调用。
 
 使用 Python 3.10+ 运行 `python tools/package_hcu_comm.py hcu-comm-optimizer.zip` 可独立打包，不依赖 LightOp 子模块。解压后保留 `.codex/agents/` 和 `.agents/skills/`，参见 [Codex 自定义 Agent](https://developers.openai.com/codex/subagents/) 和 [项目 Skill](https://developers.openai.com/codex/skills/)。仓库的一键安装只注册 Skill，角色文件按项目加载。
@@ -328,14 +336,6 @@ python skills/hcu-comm-agent-loop/scripts/check_moe.py --demo --group-size row
 - 比较同一输入和目标布局下的完整算子耗时，结合各 rank 的 Prof 定位收益，再复测框架吞吐、延迟与精度。
 
 只查优化方法和源码时，使用 `hcu-comm-knowledge`。两个通信 Skill 可独立于 Humanize 使用。已有模型级优化流程时，将通信优化作为其中一步，沿用同一组基线和验收记录。
-
-```text
-$hcu-comm-agent-loop
-优化 gfx936 单机八卡的 CP AllGather。对照 RCCL 加重排的完整耗时，接入 SGLang 并验证模型收益。
-
-$hcu-comm-knowledge
-结合这份 gfx938 双机拓扑和通信日志，判断 EP Dispatch 和 Combine 的实际传输路径，列出优先验证的提速方案。
-```
 
 ## 安装方式
 
