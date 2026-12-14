@@ -12,6 +12,7 @@ description: 检索 gfx936、gfx938 通信算子源码、优化方法和验证�
 ~~~bash
 python scripts/query.py --task cp-gather --examples
 python scripts/query.py --task moe-quant --examples
+python scripts/query.py --op combine --route single compact
 python scripts/query.py --arch gfx936 --route ib --op combine
 python scripts/query.py --arch gfx938 --route hylink --op allgather
 python scripts/query.py --op dispatch --route rdma --json
@@ -22,4 +23,5 @@ python scripts/query.py --local --arch gfx936 IPC
 - [索引](assets/knowledge.json) 包含固定版本源码、手册定位和优化候选。可按 `single / ib / rdma / hylink / mixed / unknown` 查询。指单次 collective 的实际路径。`ib` 也会给出适用的通用 RDMA 方法。查不到具体链路时优先查 `unknown`。不要根据集群名称或 `RCCL` 推断传输。
 - [构建与证据](references/platforms.md) 区分两款目标的构建、能力与验证。[后端与接口](references/hcu-communication-repos.md) 比较 LightOp、DeepEP、MegaMoE。[框架案例](references/dsv41.md) 定位 DSV4.1 的调用条件。[扩展方法](references/optimization-cases.md) 将现有实现边界转成优化实验。
 - 只在需要时用 `--local` 加载 `HCU_COMM_LOCAL_INDEX` 指向的本地 JSON。可选索引沿用同一字段。离线包不包含内部资料。没有本地索引时仍返回内置结果。查询不下载原文。
+- Decode 回程已量化或 fence 异常时，参考[星火 X3 的 Combine 对照](references/decode-combine.md)，区分查行、提前发布和前序慢卡。
 - 交给执行者的内容包括源码位置与版本、为何可能提速、需改变哪些数据流、最小对照和如何证伪。共享方法可在两种架构上尝试。引用历史性能时保留同机型、版本、形状、输出布局与测试层次。

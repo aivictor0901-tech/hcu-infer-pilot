@@ -19,7 +19,8 @@ description: 优化 HCU 单机和双机通信算子，包括 CP AllGather（CP G
 
 - **CP AllGather**（`cp-gather`）　按 [CP 实战](references/cp-gather.md) 追踪生产者到消费者，比较包含暂存、同步、拉取及最终重排的完整耗时。已走 IPC 时以现有 IPC 为基线。用[对照程序](scripts/bench_cp.py)核对全局行序及逐位结果。
 - **MoE 通信量化**（`moe-quant`）　按[量化实战](references/moe-quant.md)分别核对 Dispatch 输入、专家 GEMM 和 Combine 回程。只指定一端时固定另一端。未指定时分别测去程、回程和组合收益。用[独立参考](scripts/check_moe.py)区分实现误差和量化损失，结合[路由流量](scripts/route_cost.py)及[回程实测](scripts/bench_combine.py)判断收益。
-- **想跳出现有路径**　[两个 CPU 反例](scripts/probe_alternatives.py) 分别尝试让消费者按需取行和换掉 INT8。也可自行定义新的通信语义和验证工具。
+- **Decode Combine**　已有 INT8 时读[紧凑路由与同步复用](references/decode-combine.md)。区分查行、收发、等待和前序慢卡，按 Decode 与 Verify 分开选路。
+- **想跳出现有路径**　[CPU 实验](scripts/probe_alternatives.py) 可尝试按需取行、改变编码或还原专家行号。也可自行定义新的通信语义和验证工具。
 - **其他通信任务或全新设计**　直接按现场语义与瓶颈探索。可查 [单机经验](references/single-node.md)、[双机路径](references/two-node.md) 和 `$hcu-comm-knowledge`。若明确要两项一起做，分别追踪贡献，并测组合对真实负载的影响。
 
 这些入口是可以改写的起点。允许直接从 Prof、成本模型、源码和模型语义提出知识库以外的假设。可以更换算法、通信粒度、精度表示、同步协议、并行分工、后端或算子边界。示例的 CP8、EP8、4 MiB、5120、INT8、测试轮数、工作流顺序和选路表都不限定优化空间。按用户目标决定如何比较和何时换方向，无需穷举清单。

@@ -1231,5 +1231,84 @@
     "locator": "CPU 合成样例，实际性能请在目标机复测。",
     "example": "python scripts/probe_alternatives.py codec",
     "observe": "合成 5 元素行，含一个 FP32 scale 的 INT4 / INT8 分别 7 和 9 B。位打包可逆不代表量化无损。"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "MoE 量化",
+    "kind": "可运行示例",
+    "priority": "优先",
+    "title": "Decode Combine · 紧凑路由查行 (compact)",
+    "ops": [
+      "combine",
+      "dispatch"
+    ],
+    "routes": [
+      "single"
+    ],
+    "note": "用来源 rank、token 和物理专家的分段恢复原槽位。先核对查行，再测整行 INT8 与 BF16 的小批分界。",
+    "url": "https://github.com/aivictor0901-tech/hcu-infer-pilot/blob/feat/hcu-comm-skills/skills/hcu-comm-agent-loop/references/decode-combine.md",
+    "locator": "hcu-comm-agent-loop/references/decode-combine.md",
+    "example": "python scripts/probe_alternatives.py compact",
+    "observe": "同名 token 在两个来源分别得到 [2,-1,5] 与 [0,-1,-1]。只检查行映射，未测设备性能。"
+  },
+  {
+    "arch": [
+      "gfx936",
+      "gfx938"
+    ],
+    "area": "MoE 量化",
+    "kind": "优化候选",
+    "priority": "优先",
+    "title": "Decode Dispatch 与 Combine · 路由元数据复用",
+    "ops": [
+      "dispatch",
+      "combine"
+    ],
+    "routes": [
+      "single"
+    ],
+    "note": "同一通信组、缓冲和代次下试验提前发布专家 ID 和权重。保留写入可见性、W2 就绪和读后复用依赖，测完整区间及等待转移。",
+    "url": "https://github.com/aivictor0901-tech/hcu-infer-pilot/blob/feat/hcu-comm-skills/skills/hcu-comm-agent-loop/references/decode-combine.md",
+    "locator": "hcu-comm-agent-loop/references/decode-combine.md · 配对发布的前提"
+  },
+  {
+    "arch": [
+      "gfx936"
+    ],
+    "area": "MoE 量化",
+    "kind": "历史实测",
+    "priority": "参考",
+    "title": "星火 Spark X3 · Decode Combine 紧凑路由与小 BS 反例",
+    "ops": [
+      "combine"
+    ],
+    "routes": [
+      "single"
+    ],
+    "note": "EP8、H4096、TopK 6，紧凑 INT8 在 Verify BS8/16 胜过原整行 INT8，Decode BS1/2 仍由 BF16 领先。区分单测与配对整模 Prof。",
+    "url": "https://github.com/aivictor0901-tech/hcu-infer-pilot/blob/feat/hcu-comm-skills/skills/hcu-comm-knowledge/references/decode-combine.md",
+    "locator": "references/decode-combine.md · 同为整行 INT8，减少查行成本"
+  },
+  {
+    "arch": [
+      "gfx936"
+    ],
+    "area": "MoE 同步",
+    "kind": "历史实测",
+    "priority": "参考",
+    "title": "星火 Spark X3 · GPU 上下文与 fence 长尾",
+    "ops": [
+      "dispatch",
+      "combine"
+    ],
+    "routes": [
+      "single"
+    ],
+    "note": "八卡实验中 Dispatch 前的计算长尾随辅助上下文迁移。排查 Combine 时同样先区分前序慢卡与收发等待。",
+    "url": "https://github.com/aivictor0901-tech/hcu-infer-pilot/blob/feat/hcu-comm-skills/skills/hcu-comm-knowledge/references/decode-combine.md",
+    "locator": "references/decode-combine.md · fence 长尾的反例"
   }
 ]

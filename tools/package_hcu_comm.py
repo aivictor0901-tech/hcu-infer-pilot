@@ -10,6 +10,7 @@ KNOWLEDGE = "hcu-comm-knowledge"
 COMMON = ("SKILL.md", "skill-card.md", "agents/openai.yaml")
 FILES = {
     LOOP: COMMON + (
+        "references/decode-combine.md",
         "references/cp-gather.md", "references/moe-quant.md", "references/communication-safety.md",
         "scripts/probe_alternatives.py", "scripts/bench_cp.py", "scripts/bench_combine.py", "scripts/check_moe.py", "scripts/route_cost.py",
         "references/experiments.md", "references/lightop-integration.md",
@@ -17,6 +18,7 @@ FILES = {
         "scripts/compare_runs.py", "scripts/plan_experiment.py", "scripts/resolve_lightop.py",
     ),
     KNOWLEDGE: COMMON + (
+        "references/decode-combine.md",
         "references/dsv41.md", "references/hcu-communication-repos.md",
         "references/optimization-cases.md", "references/platforms.md",
         "assets/knowledge.json", "scripts/query.py",
@@ -46,6 +48,7 @@ GUIDE = """# HCU 通信算子优化 Agent
 
 - [CP Gather 复现和修改](.agents/skills/hcu-comm-agent-loop/references/cp-gather.md)
 - [MoE 通信量化复现和修改](.agents/skills/hcu-comm-agent-loop/references/moe-quant.md)
+- [Decode Combine 排查](.agents/skills/hcu-comm-agent-loop/references/decode-combine.md) · [星火 X3 对照](.agents/skills/hcu-comm-knowledge/references/decode-combine.md)
 - [精度和通信安全](.agents/skills/hcu-comm-agent-loop/references/communication-safety.md)
 
 从解压目录尝试

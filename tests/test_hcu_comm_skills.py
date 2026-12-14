@@ -126,7 +126,7 @@ class CommunicationSkillsTest(unittest.TestCase):
                     self.assertEqual(runner, "python")
                     self.assertIn(file, safe)
                     if safe[file] == "cpu":
-                        self.assertIn(args, (["codec"], ["sparse"]))
+                        self.assertIn(args, (["codec"], ["sparse"], ["compact"]))
                     else:
                         self.assertIn(safe[file], args)
                     result = self.run_cli(dirs / LOOP.name / file, *args)

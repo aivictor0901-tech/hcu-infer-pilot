@@ -1,7 +1,8 @@
-"""Two CPU thought experiments. No kernels, links, throughput claims or model evaluation."""
+"""CPU probes. No kernels, links, throughput claims or model evaluation."""
 import argparse
 import json
 import math
+from pathlib import Path
 import struct
 
 
@@ -75,6 +76,57 @@ def codec_probe(values):
                 excludes="alignment, communication, routed accumulation, GEMM and model quality")
 
 
+def compact_probe(case):
+    """Reconstruct expert-local W2 row IDs in original slot order for one dispatch."""
+    if not isinstance(case, dict) or not isinstance(case.get("segments"), list):
+        raise ValueError("expected a segments list")
+    if not isinstance(case.get("tokens"), list) or not case["tokens"]:
+        raise ValueError("expected a nonempty tokens list")
+
+    def uid(item, field):
+        value = item.get(field) if isinstance(item, dict) else None
+        if type(value) is not int or value < 0:
+            raise ValueError(f"invalid {field}")
+        return value
+
+    # Index valid rows only. An actual device can search within the source segment.
+    rows, occupied = {}, set()
+    for seg in case["segments"]:
+        source, expert, start = (uid(seg, k) for k in ("source", "expert", "start"))
+        if not isinstance(seg.get("tokens"), list):
+            raise ValueError("expected source token IDs for this segment")
+        for offset, token in enumerate(seg["tokens"]):
+            if type(token) is not int or token < 0:
+                raise ValueError("invalid segment token")
+            key, row = (source, token, expert), start + offset
+            if key in rows or (expert, row) in occupied:
+                raise ValueError("ambiguous key or overlapping expert rows")
+            rows[key] = row
+            occupied.add((expert, row))
+
+    result, seen = [], set()
+    for item in case["tokens"]:
+        source, token = uid(item, "source"), uid(item, "token")
+        if (source, token) in seen or not isinstance(item.get("routes"), list):
+            raise ValueError("duplicate token or invalid routes")
+        seen.add((source, token))
+        slots = []
+        for expert in item["routes"]:
+            if type(expert) is not int or expert < -1:
+                raise ValueError("invalid expert")
+            if expert == -1:
+                slots.append(-1)
+                continue
+            row = rows.pop((source, token, expert), None)
+            if row is None:
+                raise ValueError("missing row or repeated expert; use a slot-aware mapping")
+            slots.append(row)
+        result.append(dict(source=source, token=token, rows=slots))
+    if rows:
+        raise ValueError("unconsumed dispatch rows")
+    return dict(scope="cpu_compact_row_mapping_only", valid_rows=len(occupied), tokens=result)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="task", required=True)
@@ -86,12 +138,25 @@ def main():
     cp.add_argument("--row-bytes", type=int, default=1024)
     moe = sub.add_parser("codec")
     moe.add_argument("--values", type=float, nargs="+", default=[-2., -0.25, 0., 0.125, 1.])
+    compact = sub.add_parser("compact", help="check one normalized Dispatch / Combine mapping")
+    compact.add_argument("--case", type=Path, help="JSON snapshot (default: synthetic)")
     a = p.parse_args()
     try:
-        answer = (gather_probe(a.lengths, a.wanted, a.layout, a.consumer, a.row_bytes)
-                  if a.task == "sparse" else codec_probe(a.values))
+        if a.task == "compact":
+            case = json.loads(a.case.read_text(encoding="utf-8-sig")) if a.case else {
+                "tokens": [{"source": 0, "token": 0, "routes": [3, -1, 1]},
+                           {"source": 1, "token": 0, "routes": [1, -1, -1]}],
+                "segments": [{"source": 0, "expert": 1, "start": 5, "tokens": [0]},
+                             {"source": 1, "expert": 1, "start": 0, "tokens": [0]},
+                             {"source": 0, "expert": 3, "start": 2, "tokens": [0]}],
+            }
+            answer = compact_probe(case)
+        elif a.task == "sparse":
+            answer = gather_probe(a.lengths, a.wanted, a.layout, a.consumer, a.row_bytes)
+        else:
+            answer = codec_probe(a.values)
         print(json.dumps(answer, allow_nan=False, indent=2))
-    except (ValueError, OverflowError) as exc:
+    except (ValueError, OverflowError, OSError) as exc:
         p.error(str(exc))
 
 
